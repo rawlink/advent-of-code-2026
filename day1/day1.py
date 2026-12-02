@@ -1,40 +1,34 @@
 #!/usr/bin/env python3
-from collections import defaultdict
-from itertools import islice
+from collections import Counter
 from math import prod
 
-def load(file: str):
+def load(file: str) -> list[int]:
     with open(file) as f:
-        values = [int(line.strip()) for line in f]
+        values = [int(line.strip()) for line in f if line.strip()]
     return values
 
-def first_three_product(values: list[int], highest: bool):
-    frequencies: dict[int, int] = defaultdict(int)
+def first_three_product(values: list[int], highest: bool) -> int:
+    frequencies: dict[int, int] = Counter(values)
 
-    for value in values:
-        frequencies[value] += 1
+    sorted_frequencies = sorted(frequencies.items(), key=lambda i: i[1], reverse=highest)
 
-    sorted_frequencies = dict(sorted(frequencies.items(), key = lambda i: i[1], reverse = highest))
+    return prod(value for value, _ in sorted_frequencies[:3])
 
-    first_three = islice(sorted_frequencies.keys(), 3)
-
-    return prod(first_three)
-
-def part1(values: list[int]):
+def part1(values: list[int]) -> int:
     '''
     >>> part1(load('test1.txt'))
     186276
     '''
     return first_three_product(values, True)
 
-def part2(values: list[int]):
+def part2(values: list[int]) -> int:
     '''
     >>> part2(load('test1.txt'))
     193050
     '''
     return first_three_product(values, False)
 
-def main():
+def main() -> None:
     values = load('input1.txt')
     value = part1(values)
     print(f'Part 1: {value}')
