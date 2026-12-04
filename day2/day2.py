@@ -1,69 +1,64 @@
 #!/usr/bin/env python3
-from collections import deque
-
 COLORS = 'roygbv'
 NUM_COLORS = len(COLORS)
-BAD = 255
-LOOKUP = [BAD] * 256
-for i, c in enumerate(COLORS):
-    LOOKUP[ord(c)] = i
+LOOKUP = [0] * 256
+for _i, _c in enumerate(COLORS):
+    LOOKUP[ord(_c)] = _i
+
 
 def load(file: str) -> list[int]:
     with open(file) as f:
-        program = compile(f.read().strip())
+        return compile_program(f.read().strip())
 
-    assert(BAD not in program)
-    return program
 
-def compile(source: str):
+def compile_program(source: str) -> list[int]:
+    if bool(set(source) - set(COLORS)):
+        raise ValueError('Invalid color(s) present, must be one of r,o,y,g,b,v')
     return [LOOKUP[ord(c)] for c in source]
 
-def part1(program: list[int]) -> int:
-    '''
-    >>> part1(compile('obbvb'))
-    16
-    >>> part1(compile('roygbv'))
-    11
-    >>> part1(compile('vbgyor'))
-    30
-    >>> part1(compile('vvvvvv'))
-    35
-    '''
+
+def distance(program: list[int]) -> int:
     last = 0
     wraps = 0
-
     for instruction in program:
         if instruction <= last:
             wraps += 1
 
         last = instruction
+    return (wraps * NUM_COLORS) + last
 
-    return (wraps * 6) + last
+
+def optimize(program: list[int]) -> list[int]:
+    return ([0] * program.count(0)) + sorted((i for i in program if i != 0), reverse=True)
+
+
+def part1(program: list[int]) -> int:
+    '''
+    >>> part1(compile_program('obbvb'))
+    16
+    >>> part1(compile_program('roygbv'))
+    11
+    >>> part1(compile_program('vbgyor'))
+    30
+    >>> part1(compile_program('vvvvvv'))
+    35
+    '''
+    return distance(program)
+
 
 def part2(program: list[int]) -> int:
     '''
-    >>> part2(compile('rybryb'))
+    >>> part2(compile_program('rybryb'))
     32
-    >>> part2(compile('vrvbvg'))
+    >>> part2(compile_program('vrvbvg'))
     33
-    >>> part2(compile('groovyyoyo'))
+    >>> part2(compile_program('groovyyoyo'))
     55
-    >>> part2(compile('roygbvroygbvroygbv'))
+    >>> part2(compile_program('roygbvroygbvroygbv'))
     103
     '''
-    last = 0
-    wraps = program.count(0)
+    return distance(optimize(program))
 
-    optimized = deque(sorted([i for i in program if i != 0]))
-
-    if not optimized:
-        return wraps * NUM_COLORS
-
-    while optimized:
-        last = optimized.pop()
-        wraps += 1
-
-    return (wraps * NUM_COLORS) + last - NUM_COLORS
 
 def main() -> None:
     program = load('input1.txt')
