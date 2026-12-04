@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+from collections import deque
 
 COLORS = 'roygbv'
 NUM_COLORS = len(COLORS)
@@ -41,10 +42,28 @@ def part1(program: list[int]) -> int:
 
 def part2(program: list[int]) -> int:
     '''
-    >>> part2('')
-    0
+    >>> part2(compile('rybryb'))
+    32
+    >>> part2(compile('vrvbvg'))
+    33
+    >>> part2(compile('groovyyoyo'))
+    55
+    >>> part2(compile('roygbvroygbvroygbv'))
+    103
     '''
-    return 0
+    last = 0
+    wraps = program.count(0)
+
+    optimized = deque(sorted([i for i in program if i != 0]))
+
+    if not optimized:
+        return wraps * NUM_COLORS
+
+    while optimized:
+        last = optimized.pop()
+        wraps += 1
+
+    return (wraps * NUM_COLORS) + last - NUM_COLORS
 
 def main() -> None:
     program = load('input1.txt')
